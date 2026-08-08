@@ -1,3 +1,4 @@
+
 # Livro Caixa — Sistema de Controle Financeiro para Restaurante
 
 Sistema web simples para substituir o controle de caixa que era feito em
@@ -87,3 +88,4 @@ pytest
 - Exportação para Excel/PDF
 - Login por funcionário, para saber quem lançou cada movimentação
 - Versão multiusuário hospedada na nuvem, caso o restaurante precise de acesso remoto no futuro
+
