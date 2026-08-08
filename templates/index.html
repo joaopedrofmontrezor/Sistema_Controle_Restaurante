@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Livro Caixa · Restaurante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="folha">
+
+  <header class="cabecalho">
+    <div class="cabecalho-titulo">
+      <span class="eyebrow">Controle financeiro diário</span>
+      <h1>Livro Caixa</h1>
+    </div>
+    <div class="carimbo-data" id="carimbo-data">--/--/----</div>
+  </header>
+
+  <section class="painel-saldo">
+    <div class="carimbo-saldo" id="carimbo-saldo">
+      <div class="carimbo-saldo-inner">
+        <span class="carimbo-label">Caixa disponível</span>
+        <span class="carimbo-valor" id="valor-saldo">R$ 0,00</span>
+      </div>
+    </div>
+
+    <div class="resumo-dia">
+      <div class="resumo-item">
+        <span class="resumo-label">Entradas de hoje</span>
+        <span class="resumo-valor entrada" id="resumo-entradas">R$ 0,00</span>
+      </div>
+      <div class="resumo-item">
+        <span class="resumo-label">Saídas de hoje</span>
+        <span class="resumo-valor saida" id="resumo-saidas">R$ 0,00</span>
+      </div>
+      <div class="resumo-item">
+        <span class="resumo-label">Resultado do dia</span>
+        <span class="resumo-valor" id="resumo-resultado">R$ 0,00</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel-form">
+    <h2>Novo lançamento</h2>
+    <form id="form-lancamento">
+      <div class="campo-tipo">
+        <button type="button" class="btn-tipo entrada ativo" data-tipo="entrada">
+          <span>+ Entrada</span>
+          <small>dinheiro que entrou</small>
+        </button>
+        <button type="button" class="btn-tipo saida" data-tipo="saida">
+          <span>− Saída</span>
+          <small>dinheiro que saiu</small>
+        </button>
+      </div>
+      <input type="hidden" id="tipo" value="entrada">
+
+      <div class="linha-campos">
+        <div class="campo">
+          <label for="data">Data</label>
+          <input type="date" id="data" required>
+        </div>
+        <div class="campo">
+          <label for="valor">Valor (R$)</label>
+          <input type="number" id="valor" step="0.01" min="0.01" placeholder="0,00" required>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="descricao">Descrição</label>
+        <input type="text" id="descricao" placeholder="Ex: Venda do almoço, Compra de carne, Pagamento fornecedor..." required>
+      </div>
+
+      <div class="campo">
+        <label for="categoria">Categoria (opcional)</label>
+        <select id="categoria">
+          <option value="">Selecione...</option>
+          <optgroup label="Entradas">
+            <option value="Vendas">Vendas</option>
+            <option value="Delivery">Delivery / iFood</option>
+            <option value="Outros recebimentos">Outros recebimentos</option>
+          </optgroup>
+          <optgroup label="Saídas">
+            <option value="Fornecedores">Fornecedores / Compras</option>
+            <option value="Salários">Salários</option>
+            <option value="Contas fixas">Contas fixas (água, luz, aluguel)</option>
+            <option value="Manutenção">Manutenção</option>
+            <option value="Outras despesas">Outras despesas</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-lancar">Lançar no caixa</button>
+    </form>
+  </section>
+
+  <section class="painel-lista">
+    <div class="painel-lista-cabecalho">
+      <h2>Lançamentos do dia</h2>
+      <input type="date" id="data-filtro">
+    </div>
+    <div class="tabela-papel">
+      <table>
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="corpo-tabela">
+        </tbody>
+      </table>
+      <p class="lista-vazia" id="lista-vazia">Nenhum lançamento neste dia ainda.</p>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <button class="link-config" id="btn-config">Ajustar caixa inicial</button>
+  </footer>
+
+</div>
+
+<div class="modal-fundo" id="modal-config">
+  <div class="modal-caixa">
+    <h3>Caixa inicial</h3>
+    <p>Se já existia dinheiro em caixa antes de começar a usar o sistema (o que estava anotado no caderno), informe o valor aqui. Isso é somado ao saldo geral.</p>
+    <input type="number" id="input-saldo-inicial" step="0.01" placeholder="0,00">
+    <div class="modal-botoes">
+      <button id="btn-cancelar-config">Cancelar</button>
+      <button id="btn-salvar-config" class="btn-lancar">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
