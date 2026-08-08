@@ -9,12 +9,10 @@ function formatarDataExibicao(dataISO) {
   return `${dia}/${mes}/${ano}`;
 }
 
-// ---------- Inicialização ----------
 el("data").value = hoje;
 el("data-filtro").value = hoje;
 el("carimbo-data").textContent = formatarDataExibicao(hoje);
 
-// ---------- Alternar tipo (entrada / saída) ----------
 document.querySelectorAll(".btn-tipo").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".btn-tipo").forEach((b) => b.classList.remove("ativo"));
@@ -23,7 +21,6 @@ document.querySelectorAll(".btn-tipo").forEach((btn) => {
   });
 });
 
-// ---------- Carregar saldo geral ----------
 async function carregarSaldo() {
   const resp = await fetch("/api/saldo");
   const dados = await resp.json();
@@ -32,7 +29,6 @@ async function carregarSaldo() {
   valorEl.classList.toggle("negativo", dados.saldo_atual < 0);
 }
 
-// ---------- Carregar resumo do dia atual (hoje, sempre no topo) ----------
 async function carregarResumoHoje() {
   const resp = await fetch(`/api/resumo-dia?data=${hoje}`);
   const dados = await resp.json();
@@ -43,7 +39,6 @@ async function carregarResumoHoje() {
   resultadoEl.style.color = dados.resultado_dia < 0 ? "var(--vermelho)" : "var(--tinta-clara)";
 }
 
-// ---------- Carregar lista de lançamentos (por data escolhida no filtro) ----------
 async function carregarLista() {
   const dataAlvo = el("data-filtro").value || hoje;
   const resp = await fetch(`/api/lancamentos?data=${dataAlvo}`);
@@ -91,7 +86,6 @@ async function atualizarTudo() {
   await Promise.all([carregarSaldo(), carregarResumoHoje(), carregarLista()]);
 }
 
-// ---------- Envio do formulário ----------
 el("form-lancamento").addEventListener("submit", async (e) => {
   e.preventDefault();
 
@@ -119,7 +113,6 @@ el("form-lancamento").addEventListener("submit", async (e) => {
   el("valor").value = "";
   el("categoria").value = "";
 
-  // se o lançamento foi feito para a data que está sendo visualizada, atualiza a lista
   if (el("data").value === el("data-filtro").value) {
     await carregarLista();
   }
@@ -128,7 +121,6 @@ el("form-lancamento").addEventListener("submit", async (e) => {
 
 el("data-filtro").addEventListener("change", carregarLista);
 
-// ---------- Modal de saldo inicial ----------
 el("btn-config").addEventListener("click", async () => {
   const resp = await fetch("/api/saldo-inicial");
   const dados = await resp.json();
@@ -151,5 +143,4 @@ el("btn-salvar-config").addEventListener("click", async () => {
   await carregarSaldo();
 });
 
-// ---------- Início ----------
 atualizarTudo();
