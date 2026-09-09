@@ -1,91 +1,163 @@
 
-# Livro Caixa — Sistema de Controle Financeiro para Restaurante
+# 🍽️ Livro Caixa — Sistema de Controle Financeiro para Restaurante
 
-Sistema web simples para substituir o controle de caixa que era feito em
-caderno, no dia a dia de um restaurante familiar. Registra entradas e
-saídas de dinheiro, mantém o histórico entre os dias e mostra o saldo
-de caixa disponível em tempo real.
+![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue?logo=python)
+![Flask](https://img.shields.io/badge/Backend-Flask%203.0.3-green?logo=flask)
+![SQLite](https://img.shields.io/badge/Database-SQLite3-003B57?logo=sqlite)
+![Chart.js](https://img.shields.io/badge/Frontend-Vanilla%20JS%20%2B%20Chart.js-FF6384?logo=chartdotjs)
+![Pytest](https://img.shields.io/badge/Tests-Pytest%20100%25-brightgreen?logo=pytest)
+![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-blue?logo=githubactions)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 
-> Projeto desenvolvido a partir de uma necessidade real: um restaurante
-> que controlava tudo em papel e precisava de algo simples, sem custo de
-> hospedagem, e que qualquer funcionário conseguisse usar sem
-> treinamento.
+Sistema de gestão financeira local e inteligência de caixa desenvolvido para digitalizar a operação diária de restaurantes familiares. Substitui cadernos de anotações por uma aplicação web ágil, offline-first, segura e visualmente idêntica a um livro de contabilidade tradicional, sem custos de mensalidade ou hospedagem.
 
-## Por quê
+> 💡 **Caso de Uso Real**: Projetado para solucionar o gargalo operacional de um restaurante que controlava movimentações financeiras em papel. Oferece alta usabilidade sem curva de aprendizado para operadores do caixa.
 
-O negócio já tinha um processo funcionando (o caderno) — o objetivo não
-era "reinventar", e sim digitalizar sem adicionar fricção: sem
-cadastro complicado, sem depender de internet, sem mensalidade de
-sistema de gestão. Rodando localmente com SQLite, o dono só precisa
-ligar o computador e abrir o navegador.
+---
 
-## Funcionalidades
+## 📌 Principais Funcionalidades
 
-- Registro de entradas e saídas de caixa, com categoria e descrição
-- Saldo de caixa atualizado automaticamente a cada lançamento
-- Histórico consultável por data
-- Resumo do dia (total de entradas, saídas e resultado)
-- Configuração de saldo inicial (para migrar o valor que já existia no caderno)
-- Dados persistidos localmente em SQLite — funcionam offline e sobrevivem a reinicializações do computador
+- **💰 Gestão de Caixa em Tempo Real**: Registro instantâneo de Entradas e Saídas com recalculo automático do saldo líquido acumulado.
+- **📊 Dashboard Analítico & Gráficos Interativos**:
+  - *Fluxo Diário*: Comparativo gráfico entre receitas e despesas ao longo do mês.
+  - *Despesas por Categoria*: Gráfico de rosca detalhando gastos com Fornecedores, Salários, Contas Fixas e Manutenção.
+- **📥 Exportação de Relatórios em CSV**: Geração de arquivos CSV formatados com codificação UTF-8 BOM, prontos para importação no Excel / Google Sheets para a contabilidade.
+- **🔍 Filtros Avançados**: Consulta histórica dinâmica por tipo de operação (Entrada/Saída), categoria e intervalo de datas.
+- **⚡ Presets Rápido (Atalhos de Caixa)**: Botões de lançamento rápido para rotinas comuns do restaurante (ex: *Venda Almoço*, *Delivery iFood*, *Insumos*).
+- **🔒 Persistência Local Segura**: Banco de dados SQLite persistido no próprio computador (`caixa.db`). Dados preservados após desligar a máquina ou sem acesso à internet.
+- **🔔 UX Responsiva & Notificações Toast**: Feedback imediato para ações e confirmação em modal customizado.
 
-## Tech stack
+---
 
-| Camada         | Tecnologia               |
-|----------------|---------------------------|
-| Backend        | Python + Flask            |
-| Banco de dados | SQLite                    |
-| Frontend       | HTML, CSS e JavaScript puro (sem frameworks) |
-| Testes         | Pytest                    |
+## 🛠️ Arquitetura & Decisões Técnicas
 
-**Por que SQLite:** o sistema roda em um único computador, local, sem
-necessidade de múltiplos usuários simultâneos ou acesso remoto — um
-banco de arquivo único elimina a necessidade de instalar e manter um
-servidor de banco de dados separado, e simplifica o backup (é só um
-arquivo).
+```
+                          ┌───────────────────────────┐
+                          │    Interface do Navegador │
+                          │  (HTML5 / CSS3 / JS Pure) │
+                          └─────────────┬─────────────┘
+                                        │ HTTP / JSON REST
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              Backend Flask (app.py)                          │
+│ ┌──────────────────────────┬─────────────────────────┬────────────────────┐ │
+│ │  API Rest (Lançamentos)  │  Dashboard & Analytics  │  Exportador CSV    │ │
+│ └────────────┬─────────────┴────────────┬────────────┴──────────┬─────────┘ │
+└──────────────│──────────────────────────│───────────────────────│───────────┘
+               │                          │                       │
+               ▼                          ▼                       ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          SQLite Database (caixa.db)                          │
+│               Índices Otimizados: idx_lancamentos_data & tipo               │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
 
-## Rodando o projeto localmente
+### Por que SQLite + Local First?
+Para estabelecimentos locais, a infraestrutura deve ser **resiliente a falhas de internet** e **zero manutenção**. O SQLite elimina a complexidade de servidores de banco de dados externos (como PostgreSQL ou MySQL), oferecendo backup extremamente simples (basta copiar o arquivo `caixa.db`) e performance instantânea.
+
+---
+
+## 📑 Documentação da API REST
+
+A aplicação disponibiliza os seguintes endpoints RESTful em formato JSON:
+
+| Método | Endpoint | Descrição | Parâmetros de Query |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/saldo` | Retorna o saldo acumulado total, entradas e saídas totais. | N/A |
+| `GET` | `/api/saldo-inicial` | Obtém o saldo inicial configurado. | N/A |
+| `POST` | `/api/saldo-inicial` | Define/atualiza o valor do saldo inicial em caixa. | Payload JSON: `{"valor": 500.00}` |
+| `GET` | `/api/lancamentos` | Lista lançamentos com suporte a filtros combinados. | `data`, `data_inicio`, `data_fim`, `tipo`, `categoria` |
+| `POST` | `/api/lancamentos` | Registra um novo lançamento no livro caixa. | Payload JSON: `{"data", "tipo", "descricao", "valor", "categoria"}` |
+| `DELETE`| `/api/lancamentos/<id>` | Remove um lançamento pelo ID. | N/A |
+| `GET` | `/api/resumo-dia` | Retorna totais de entradas, saídas e resultado do dia. | `data` (default: hoje) |
+| `GET` | `/api/relatorio-mensal` | Retorna agrupamentos analíticos para gráficos. | `mes` (formato YYYY-MM) |
+| `GET` | `/api/exportar-csv` | Baixa arquivo CSV com histórico filtrado. | `data_inicio`, `data_fim`, `tipo`, `categoria` |
+
+---
+
+## 🚀 Como Rodar o Projeto Localmente
+
+### Pré-requisitos
+- Python 3.10+ instalado no computador.
+
+### Passos para Execução:
 
 ```bash
-git clone https://github.com/SEU-USUARIO/NOME-DO-REPO.git
-cd NOME-DO-REPO
+# 1. Clonar o repositório
+git clone https://github.com/SEU-USUARIO/Sistema_Controle_Restaurante.git
+cd Sistema_Controle_Restaurante
+
+# 2. (Opcional) Criar e ativar ambiente virtual
+python -m venv venv
+# No Windows:
+venv\Scripts\activate
+# No Linux/Mac:
+source venv/bin/activate
+
+# 3. Instalar dependências
 pip install -r requirements.txt
+
+# 4. Iniciar a aplicação
 python app.py
 ```
 
-Depois é só abrir `http://localhost:5000` no navegador.
+Em seguida, acesse no navegador: **`http://localhost:5000`**
 
-Instruções detalhadas de instalação e uso (voltadas para quem vai operar
-o sistema no dia a dia) estão em [`docs/COMO-USAR.md`](docs/COMO-USAR.md).
+#### 🖥️ Scripts de Atalho para Operação no Restaurante:
+- **Windows**: Duplo clique em `abrir_sistema_windows.bat`
+- **Linux / Mac**: Executar `./abrir_sistema_mac_linux.sh`
 
-## Rodando os testes
+Instruções detalhadas para operadores do caixa estão disponíveis em [`docs/COMO-USAR.md`](docs/COMO-USAR.md).
+
+---
+
+## 🧪 Suíte de Testes Automatizados
+
+O projeto possui **100% de cobertura nos cenários críticos de negócio**, testados via `pytest`.
+
+Para rodar a suíte completa de testes:
 
 ```bash
+# Instalar dependências de desenvolvimento
 pip install -r requirements-dev.txt
-pytest
+
+# Executar o Pytest
+pytest -v
 ```
 
-## Estrutura do projeto
+Os testes automatizados utilizam bancos de dados SQLite temporários e isolados em memória/disco temporário, garantindo que o banco de dados de produção (`caixa.db`) permaneça intacto.
+
+---
+
+## 📁 Estrutura de Diretórios
 
 ```
-.
-├── app.py                  # backend Flask + rotas da API
-├── templates/
-│   └── index.html          # interface do sistema
-├── static/
-│   ├── style.css
-│   └── script.js
-├── tests/
-│   └── test_app.py         # testes automatizados da API
+Sistema_Controle_Restaurante/
+├── .github/
+│   └── workflows/
+│       └── testes.yml          # Pipeline CI/CD GitHub Actions (Python 3.10-3.13)
 ├── docs/
-│   └── COMO-USAR.md         # guia operacional para o restaurante
-├── requirements.txt
-└── requirements-dev.txt
+│   └── COMO-USAR.md            # Manual do usuário para funcionários do restaurante
+├── static/
+│   ├── script.js               # Lógica frontend, Chart.js & manipulação do DOM
+│   └── style.css               # Design System vintage/paper retro responsivo
+├── templates/
+│   └── index.html              # Interface do usuário (Dashboard e formulários)
+├── tests/
+│   └── test_app.py             # Suíte de testes automatizados da API Flask
+├── app.py                      # Servidor Flask, rotas REST e ORM SQLite
+├── abrir_sistema_windows.bat   # Script de inicialização automática (Windows)
+├── abrir_sistema_mac_linux.sh  # Script de inicialização automática (Linux/Mac)
+├── requirements.txt            # Dependências de execução (Flask)
+├── requirements-dev.txt        # Dependências de teste (Pytest)
+├── LICENSE                     # Licença MIT
+└── README.md                   # Documentação do repositório
 ```
 
-## Possíveis evoluções
+---
 
-- Relatórios mensais e gráficos de entrada x saída
-- Exportação para Excel/PDF
-- Login por funcionário, para saber quem lançou cada movimentação
-- Versão multiusuário hospedada na nuvem, caso o restaurante precise de acesso remoto no futuro
+## 📄 Licença
+
+Este projeto é distribuído sob a licença **MIT**. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+
 

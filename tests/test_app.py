@@ -173,3 +173,80 @@ def test_dados_persistem_entre_reconexoes_no_mesmo_arquivo(client):
     conexao.close()
 
     assert linha["total"] == 1
+
+
+def test_relatorio_mensal_estatisticas_e_agrupamento(client):
+    client.post("/api/lancamentos", json={
+        "data": "2026-08-05", "tipo": "entrada",
+        "categoria": "Vendas", "descricao": "Almoço", "valor": 500.0
+    })
+    client.post("/api/lancamentos", json={
+        "data": "2026-08-10", "tipo": "saida",
+        "categoria": "Fornecedores", "descricao": "Carne", "valor": 200.0
+    })
+    client.post("/api/lancamentos", json={
+        "data": "2026-08-15", "tipo": "saida",
+        "categoria": "Salários", "descricao": "Adiantamento", "valor": 100.0
+    })
+
+    resposta = client.get("/api/relatorio-mensal?mes=2026-08")
+    assert resposta.status_code == 200
+    dados = resposta.get_json()
+
+    assert dados["mes"] == "2026-08"
+    assert dados["total_entradas"] == 500.0
+    assert dados["total_saidas"] == 300.0
+    assert dados["resultado_mes"] == 200.0
+    assert dados["total_lancamentos"] == 3
+    assert len(dados["dias"]) == 3
+    assert len(dados["categorias_saida"]) == 2
+
+
+def test_exportar_csv_cabecalhos_e_linhas(client):
+    client.post("/api/lancamentos", json={
+        "data": "2026-08-10", "tipo": "entrada",
+        "categoria": "Vendas", "descricao": "Venda Teste CSV", "valor": 150.50
+    })
+
+    resposta = client.get("/api/exportar-csv?data_inicio=2026-08-01&data_fim=2026-08-31")
+    assert resposta.status_code == 200
+    assert resposta.mimetype == "text/csv"
+    assert "attachment; filename=caixa_relatorio_" in resposta.headers["Content-Disposition"]
+
+    conteudo = resposta.data.decode("utf-8")
+    assert "ID;Data;Hora;Tipo;Categoria;Descrição;Valor (R$)" in conteudo
+    assert "Venda Teste CSV" in conteudo
+    assert "150,50" in conteudo
+
+
+def test_listar_lancamentos_filtros_combinados(client):
+    client.post("/api/lancamentos", json={
+        "data": "2026-08-01", "tipo": "entrada",
+        "categoria": "Vendas", "descricao": "Venda 1", "valor": 100.0
+    })
+    client.post("/api/lancamentos", json={
+        "data": "2026-08-05", "tipo": "saida",
+        "categoria": "Fornecedores", "descricao": "Insumo 1", "valor": 50.0
+    })
+    client.post("/api/lancamentos", json={
+        "data": "2026-08-10", "tipo": "saida",
+        "categoria": "Salários", "descricao": "Salário", "valor": 200.0
+    })
+
+    # Filtrar apenas saídas de fornecedores
+    resposta = client.get("/api/lancamentos?tipo=saida&categoria=Fornecedores")
+    dados = resposta.get_json()
+    assert len(dados) == 1
+    assert dados[0]["descricao"] == "Insumo 1"
+
+    # Filtrar por intervalo de datas
+    resposta_data = client.get("/api/lancamentos?data_inicio=2026-08-01&data_fim=2026-08-06")
+    dados_data = resposta_data.get_json()
+    assert len(dados_data) == 2
+
+
+def test_excluir_lancamento_inexistente_retorna_404(client):
+    resposta = client.delete("/api/lancamentos/99999")
+    assert resposta.status_code == 404
+    assert resposta.get_json()["erro"] == "Lançamento não encontrado"
+

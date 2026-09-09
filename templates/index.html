@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Livro Caixa · Restaurante</title>
+<title>Livro Caixa · Sistema de Controle Financeiro para Restaurantes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
+<!-- Chart.js para visualização financeira em tempo real -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -16,15 +18,16 @@
   <header class="cabecalho">
     <div class="cabecalho-titulo">
       <span class="eyebrow">Controle financeiro diário</span>
-      <h1>Caixa</h1>
+      <h1>Livro Caixa</h1>
     </div>
     <div class="carimbo-data" id="carimbo-data">--/--/----</div>
   </header>
 
+  <!-- Painel Principai de Saldo Acumulado -->
   <section class="painel-saldo">
     <div class="carimbo-saldo" id="carimbo-saldo">
       <div class="carimbo-saldo-inner">
-        <span class="carimbo-label">Caixa disponível</span>
+        <span class="carimbo-label">Caixa disponível acumulado</span>
         <span class="carimbo-valor" id="valor-saldo">R$ 0,00</span>
       </div>
     </div>
@@ -39,14 +42,24 @@
         <span class="resumo-valor saida" id="resumo-saidas">R$ 0,00</span>
       </div>
       <div class="resumo-item">
-        <span class="resumo-label">Resultado do dia</span>
+        <span class="resumo-label">Resultado de hoje</span>
         <span class="resumo-valor" id="resumo-resultado">R$ 0,00</span>
       </div>
     </div>
   </section>
 
+  <!-- Painel de Formulário e Atalhos Rápidos -->
   <section class="painel-form">
-    <h2>Novo lançamento</h2>
+    <div class="cabecalho-form">
+      <h2>Novo lançamento</h2>
+      <div class="presets-rapidos">
+        <span class="preset-label">Atalhos:</span>
+        <button type="button" class="btn-preset" data-tipo="entrada" data-categoria="Vendas" data-desc="Venda do Almoço">🍽️ Almoço</button>
+        <button type="button" class="btn-preset" data-tipo="entrada" data-categoria="Delivery" data-desc="Venda Delivery / iFood">🛵 Delivery</button>
+        <button type="button" class="btn-preset" data-tipo="saida" data-categoria="Fornecedores" data-desc="Compra de Insumos / Ingredientes">🥬 Insumos</button>
+      </div>
+    </div>
+
     <form id="form-lancamento">
       <div class="campo-tipo">
         <button type="button" class="btn-tipo entrada ativo" data-tipo="entrada">
@@ -99,48 +112,150 @@
     </form>
   </section>
 
+  <!-- Dashboard de Análise Mensal & Gráficos -->
+  <section class="painel-analitico">
+    <div class="painel-analitico-cabecalho">
+      <div>
+        <h2>Relatório & Dashboard Mensal</h2>
+        <span class="subtitulo-secao">Acompanhe o desempenho do caixa por período</span>
+      </div>
+      <div class="controle-mes">
+        <label for="mes-filtro">Mês:</label>
+        <input type="month" id="mes-filtro">
+      </div>
+    </div>
+
+    <!-- Cards de Indicadores do Mês -->
+    <div class="grid-metricas-mes">
+      <div class="card-metrica">
+        <span class="metrica-titulo">Total Entradas</span>
+        <span class="metrica-valor entrada" id="mes-total-entradas">R$ 0,00</span>
+      </div>
+      <div class="card-metrica">
+        <span class="metrica-titulo">Total Saídas</span>
+        <span class="metrica-valor saida" id="mes-total-saidas">R$ 0,00</span>
+      </div>
+      <div class="card-metrica">
+        <span class="metrica-titulo">Balanço do Mês</span>
+        <span class="metrica-valor" id="mes-resultado">R$ 0,00</span>
+      </div>
+      <div class="card-metrica">
+        <span class="metrica-titulo">Lançamentos</span>
+        <span class="metrica-valor neutro" id="mes-total-qtd">0</span>
+      </div>
+    </div>
+
+    <!-- Gráficos com Chart.js -->
+    <div class="grid-graficos">
+      <div class="container-grafico">
+        <h3>Fluxo de Caixa Diário (Entradas vs. Saídas)</h3>
+        <div class="wrapper-canvas">
+          <canvas id="chart-fluxo-diario"></canvas>
+        </div>
+      </div>
+      <div class="container-grafico">
+        <h3>Distribuição de Despesas por Categoria</h3>
+        <div class="wrapper-canvas">
+          <canvas id="chart-categorias-saida"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lista de Lançamentos com Filtros Avançados e Exportação CSV -->
   <section class="painel-lista">
     <div class="painel-lista-cabecalho">
-      <h2>Lançamentos do dia</h2>
-      <input type="date" id="data-filtro">
+      <h2>Histórico de Lançamentos</h2>
+      <button type="button" id="btn-exportar-csv" class="btn-exportar" title="Baixar relatório formatado em CSV para Excel">
+        📥 Exportar CSV
+      </button>
     </div>
+
+    <!-- Barra de Filtros Avançados -->
+    <div class="barra-filtros">
+      <div class="grupo-filtro">
+        <label for="filtro-tipo">Tipo:</label>
+        <select id="filtro-tipo">
+          <option value="">Todos</option>
+          <option value="entrada">Entradas</option>
+          <option value="saida">Saídas</option>
+        </select>
+      </div>
+
+      <div class="grupo-filtro">
+        <label for="filtro-categoria">Categoria:</label>
+        <select id="filtro-categoria">
+          <option value="">Todas</option>
+          <option value="Vendas">Vendas</option>
+          <option value="Delivery">Delivery / iFood</option>
+          <option value="Fornecedores">Fornecedores</option>
+          <option value="Salários">Salários</option>
+          <option value="Contas fixas">Contas fixas</option>
+          <option value="Manutenção">Manutenção</option>
+          <option value="Outras despesas">Outras despesas</option>
+        </select>
+      </div>
+
+      <div class="grupo-filtro">
+        <label for="data-filtro">Data:</label>
+        <input type="date" id="data-filtro">
+      </div>
+    </div>
+
     <div class="tabela-papel">
       <table>
         <thead>
           <tr>
-            <th>Hora</th>
+            <th>Data / Hora</th>
             <th>Descrição</th>
             <th>Categoria</th>
             <th>Tipo</th>
-            <th>Valor</th>
+            <th class="text-right">Valor</th>
             <th></th>
           </tr>
         </thead>
         <tbody id="corpo-tabela">
         </tbody>
       </table>
-      <p class="lista-vazia" id="lista-vazia">Nenhum lançamento neste dia ainda.</p>
+      <p class="lista-vazia" id="lista-vazia">Nenhum lançamento encontrado para os filtros selecionados.</p>
     </div>
   </section>
 
   <footer class="rodape">
-    <button class="link-config" id="btn-config">Ajustar caixa inicial</button>
+    <button class="link-config" id="btn-config">⚙️ Ajustar saldo inicial em caixa</button>
   </footer>
 
 </div>
 
+<!-- Modal para Configuração do Saldo Inicial -->
 <div class="modal-fundo" id="modal-config">
   <div class="modal-caixa">
-    <h3>Caixa inicial</h3>
-    <p>Se já existia dinheiro em caixa antes de começar a usar o sistema (o que estava anotado no caderno), informe o valor aqui. Isso é somado ao saldo geral.</p>
+    <h3>Saldo Inicial em Caixa</h3>
+    <p>Se já existia dinheiro guardado em caixa antes de iniciar o uso do sistema (ex: troco inicial no caderno), informe o valor abaixo. Ele será integrado ao cálculo do saldo acumulado.</p>
     <input type="number" id="input-saldo-inicial" step="0.01" placeholder="0,00">
     <div class="modal-botoes">
-      <button id="btn-cancelar-config">Cancelar</button>
-      <button id="btn-salvar-config" class="btn-lancar">Salvar</button>
+      <button id="btn-cancelar-config" type="button">Cancelar</button>
+      <button id="btn-salvar-config" type="button" class="btn-lancar">Salvar Valor</button>
     </div>
   </div>
 </div>
 
+<!-- Modal Customizado para Confirmação de Exclusão -->
+<div class="modal-fundo" id="modal-confirm-excluir">
+  <div class="modal-caixa">
+    <h3 style="color: var(--vermelho);">Confirmar Exclusão</h3>
+    <p>Tem certeza de que deseja remover este lançamento do livro caixa? Esta ação atualizará o saldo imediatamente.</p>
+    <div class="modal-botoes">
+      <button id="btn-cancelar-exclusao" type="button">Cancelar</button>
+      <button id="btn-confirmar-exclusao" type="button" class="btn-lancar" style="background: var(--vermelho);">Excluir Registro</button>
+    </div>
+  </div>
+</div>
+
+<!-- Container de Notificações Toast -->
+<div id="toast-container" class="toast-container"></div>
+
 <script src="/static/script.js"></script>
 </body>
 </html>
+
