@@ -3,189 +3,225 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Livro Caixa · Sistema de Controle Financeiro para Restaurantes</title>
+<title>RestoControl · Sistema de Gestão de Caixa para Restaurantes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
-<!-- Chart.js para visualização financeira em tempo real -->
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
-<div class="folha">
 
-  <header class="cabecalho">
-    <div class="cabecalho-titulo">
-      <span class="eyebrow">Controle financeiro diário</span>
-      <h1>Livro Caixa</h1>
-    </div>
-    <div class="carimbo-data" id="carimbo-data">--/--/----</div>
-  </header>
-
-  <!-- Painel Principai de Saldo Acumulado -->
-  <section class="painel-saldo">
-    <div class="carimbo-saldo" id="carimbo-saldo">
-      <div class="carimbo-saldo-inner">
-        <span class="carimbo-label">Caixa disponível acumulado</span>
-        <span class="carimbo-valor" id="valor-saldo">R$ 0,00</span>
+<header class="app-topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">🍽️</div>
+      <div class="brand-info">
+        <span class="brand-name">RestoControl</span>
+        <span class="brand-tag">Gestão Financeira & Caixa</span>
       </div>
     </div>
 
-    <div class="resumo-dia">
-      <div class="resumo-item">
-        <span class="resumo-label">Entradas de hoje</span>
-        <span class="resumo-valor entrada" id="resumo-entradas">R$ 0,00</span>
-      </div>
-      <div class="resumo-item">
-        <span class="resumo-label">Saídas de hoje</span>
-        <span class="resumo-valor saida" id="resumo-saidas">R$ 0,00</span>
-      </div>
-      <div class="resumo-item">
-        <span class="resumo-label">Resultado de hoje</span>
-        <span class="resumo-valor" id="resumo-resultado">R$ 0,00</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Painel de Formulário e Atalhos Rápidos -->
-  <section class="painel-form">
-    <div class="cabecalho-form">
-      <h2>Novo lançamento</h2>
-      <div class="presets-rapidos">
-        <span class="preset-label">Atalhos:</span>
-        <button type="button" class="btn-preset" data-tipo="entrada" data-categoria="Vendas" data-desc="Venda do Almoço">🍽️ Almoço</button>
-        <button type="button" class="btn-preset" data-tipo="entrada" data-categoria="Delivery" data-desc="Venda Delivery / iFood">🛵 Delivery</button>
-        <button type="button" class="btn-preset" data-tipo="saida" data-categoria="Fornecedores" data-desc="Compra de Insumos / Ingredientes">🥬 Insumos</button>
-      </div>
+    <div class="topbar-status">
+      <span class="status-badge online">
+        <span class="pulse-dot"></span> SQLite Local
+      </span>
+      <div class="carimbo-data" id="carimbo-data">--/--/----</div>
     </div>
 
-    <form id="form-lancamento">
-      <div class="campo-tipo">
-        <button type="button" class="btn-tipo entrada ativo" data-tipo="entrada">
-          <span>+ Entrada</span>
-          <small>dinheiro que entrou</small>
-        </button>
-        <button type="button" class="btn-tipo saida" data-tipo="saida">
-          <span>− Saída</span>
-          <small>dinheiro que saiu</small>
-        </button>
-      </div>
-      <input type="hidden" id="tipo" value="entrada">
-
-      <div class="linha-campos">
-        <div class="campo">
-          <label for="data">Data</label>
-          <input type="date" id="data" required>
-        </div>
-        <div class="campo">
-          <label for="valor">Valor (R$)</label>
-          <input type="number" id="valor" step="0.01" min="0.01" placeholder="0,00" required>
-        </div>
-      </div>
-
-      <div class="campo">
-        <label for="descricao">Descrição</label>
-        <input type="text" id="descricao" placeholder="Ex: Venda do almoço, Compra de carne, Pagamento fornecedor..." required>
-      </div>
-
-      <div class="campo">
-        <label for="categoria">Categoria (opcional)</label>
-        <select id="categoria">
-          <option value="">Selecione...</option>
-          <optgroup label="Entradas">
-            <option value="Vendas">Vendas</option>
-            <option value="Delivery">Delivery / iFood</option>
-            <option value="Outros recebimentos">Outros recebimentos</option>
-          </optgroup>
-          <optgroup label="Saídas">
-            <option value="Fornecedores">Fornecedores / Compras</option>
-            <option value="Salários">Salários</option>
-            <option value="Contas fixas">Contas fixas (água, luz, aluguel)</option>
-            <option value="Manutenção">Manutenção</option>
-            <option value="Outras despesas">Outras despesas</option>
-          </optgroup>
-        </select>
-      </div>
-
-      <button type="submit" class="btn-lancar">Lançar no caixa</button>
-    </form>
-  </section>
-
-  <!-- Dashboard de Análise Mensal & Gráficos -->
-  <section class="painel-analitico">
-    <div class="painel-analitico-cabecalho">
-      <div>
-        <h2>Relatório & Dashboard Mensal</h2>
-        <span class="subtitulo-secao">Acompanhe o desempenho do caixa por período</span>
-      </div>
-      <div class="controle-mes">
-        <label for="mes-filtro">Mês:</label>
-        <input type="month" id="mes-filtro">
-      </div>
-    </div>
-
-    <!-- Cards de Indicadores do Mês -->
-    <div class="grid-metricas-mes">
-      <div class="card-metrica">
-        <span class="metrica-titulo">Total Entradas</span>
-        <span class="metrica-valor entrada" id="mes-total-entradas">R$ 0,00</span>
-      </div>
-      <div class="card-metrica">
-        <span class="metrica-titulo">Total Saídas</span>
-        <span class="metrica-valor saida" id="mes-total-saidas">R$ 0,00</span>
-      </div>
-      <div class="card-metrica">
-        <span class="metrica-titulo">Balanço do Mês</span>
-        <span class="metrica-valor" id="mes-resultado">R$ 0,00</span>
-      </div>
-      <div class="card-metrica">
-        <span class="metrica-titulo">Lançamentos</span>
-        <span class="metrica-valor neutro" id="mes-total-qtd">0</span>
-      </div>
-    </div>
-
-    <!-- Gráficos com Chart.js -->
-    <div class="grid-graficos">
-      <div class="container-grafico">
-        <h3>Fluxo de Caixa Diário (Entradas vs. Saídas)</h3>
-        <div class="wrapper-canvas">
-          <canvas id="chart-fluxo-diario"></canvas>
-        </div>
-      </div>
-      <div class="container-grafico">
-        <h3>Distribuição de Despesas por Categoria</h3>
-        <div class="wrapper-canvas">
-          <canvas id="chart-categorias-saida"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Lista de Lançamentos com Filtros Avançados e Exportação CSV -->
-  <section class="painel-lista">
-    <div class="painel-lista-cabecalho">
-      <h2>Histórico de Lançamentos</h2>
-      <button type="button" id="btn-exportar-csv" class="btn-exportar" title="Baixar relatório formatado em CSV para Excel">
+    <div class="topbar-actions">
+      <button type="button" id="btn-exportar-csv" class="btn-topbar-primary" title="Exportar histórico em CSV">
         📥 Exportar CSV
       </button>
+      <button type="button" id="btn-config" class="btn-topbar-secondary" title="Configurar saldo inicial">
+        ⚙️ Saldo Inicial
+      </button>
+    </div>
+  </div>
+</header>
+
+
+<main class="app-container">
+
+
+  <section class="hero-grid">
+    
+    <div class="card-hero card-saldo">
+      <div class="card-hero-header">
+        <span class="eyebrow-hero">Caixa Disponível Acumulado</span>
+        <span class="badge-live">Tempo Real</span>
+      </div>
+      <div class="valor-hero-container">
+        <span class="valor-hero" id="valor-saldo">R$ 0,00</span>
+      </div>
+      <p class="legenda-hero">Soma do saldo inicial + todas as entradas e saídas registradas.</p>
     </div>
 
-    <!-- Barra de Filtros Avançados -->
+    
+    <div class="card-hero card-resumo">
+      <div class="card-hero-header">
+        <span class="eyebrow-hero">Movimentação de Hoje</span>
+      </div>
+      <div class="resumo-grid-cards">
+        <div class="resumo-mini-card entrada">
+          <span class="mini-label">Entradas</span>
+          <span class="mini-valor" id="resumo-entradas">R$ 0,00</span>
+        </div>
+        <div class="resumo-mini-card saida">
+          <span class="mini-label">Saídas</span>
+          <span class="mini-valor" id="resumo-saidas">R$ 0,00</span>
+        </div>
+        <div class="resumo-mini-card resultado">
+          <span class="mini-label">Resultado Líquido</span>
+          <span class="mini-valor" id="resumo-resultado">R$ 0,00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="app-main-grid">
+    
+    
+    <div class="app-panel painel-form">
+      <div class="cabecalho-form">
+        <h2>⚡ Novo Lançamento</h2>
+        <div class="presets-rapidos">
+          <span class="preset-label">Atalhos:</span>
+          <button type="button" class="btn-preset" data-tipo="entrada" data-categoria="Vendas" data-desc="Venda do Almoço">🍽️ Almoço</button>
+          <button type="button" class="btn-preset" data-tipo="entrada" data-categoria="Delivery" data-desc="Venda Delivery / iFood">🛵 Delivery</button>
+          <button type="button" class="btn-preset" data-tipo="saida" data-categoria="Fornecedores" data-desc="Compra de Insumos / Ingredientes">🥬 Insumos</button>
+        </div>
+      </div>
+
+      <form id="form-lancamento">
+        <div class="campo-tipo">
+          <button type="button" class="btn-tipo entrada ativo" data-tipo="entrada">
+            <span>+ Entrada</span>
+            <small>receita que entrou</small>
+          </button>
+          <button type="button" class="btn-tipo saida" data-tipo="saida">
+            <span>− Saída</span>
+            <small>despesa que saiu</small>
+          </button>
+        </div>
+        <input type="hidden" id="tipo" value="entrada">
+
+        <div class="linha-campos">
+          <div class="campo">
+            <label for="data">Data do Lançamento</label>
+            <input type="date" id="data" required>
+          </div>
+          <div class="campo">
+            <label for="valor">Valor (R$)</label>
+            <input type="number" id="valor" step="0.01" min="0.01" placeholder="0,00" required>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="descricao">Descrição</label>
+          <input type="text" id="descricao" placeholder="Ex: Venda do almoço, Compra de carne, Fornecedor..." required>
+        </div>
+
+        <div class="campo">
+          <label for="categoria">Categoria Operacional</label>
+          <select id="categoria">
+            <option value="">Selecione uma categoria...</option>
+            <optgroup label="Receitas / Entradas">
+              <option value="Vendas">Vendas Balcão / Salão</option>
+              <option value="Delivery">Delivery / iFood / WhatsApp</option>
+              <option value="Outros recebimentos">Outros Recebimentos</option>
+            </optgroup>
+            <optgroup label="Despesas / Saídas">
+              <option value="Fornecedores">Fornecedores / Compras de Insumos</option>
+              <option value="Salários">Salários / Válida Funcionários</option>
+              <option value="Contas fixas">Contas Fixas (Água, Luz, Aluguel)</option>
+              <option value="Manutenção">Manutenção & Equipamentos</option>
+              <option value="Outras despesas">Outras Despesas Operacionais</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-lancar"> Registrar no Caixa</button>
+      </form>
+    </div>
+
+    
+    <div class="app-panel painel-analitico">
+      <div class="painel-analitico-cabecalho">
+        <div>
+          <h2>📊 Dashboard & Inteligência Mensal</h2>
+          <span class="subtitulo-secao">Métricas consolidadas do período</span>
+        </div>
+        <div class="controle-mes">
+          <label for="mes-filtro">Mês:</label>
+          <input type="month" id="mes-filtro">
+        </div>
+      </div>
+
+      <div class="grid-metricas-mes">
+        <div class="card-metrica">
+          <span class="metrica-titulo">Total Entradas</span>
+          <span class="metrica-valor entrada" id="mes-total-entradas">R$ 0,00</span>
+        </div>
+        <div class="card-metrica">
+          <span class="metrica-titulo">Total Saídas</span>
+          <span class="metrica-valor saida" id="mes-total-saidas">R$ 0,00</span>
+        </div>
+        <div class="card-metrica">
+          <span class="metrica-titulo">Resultado Líquido</span>
+          <span class="metrica-valor" id="mes-resultado">R$ 0,00</span>
+        </div>
+        <div class="card-metrica">
+          <span class="metrica-titulo">Lançamentos</span>
+          <span class="metrica-valor neutro" id="mes-total-qtd">0</span>
+        </div>
+      </div>
+
+      
+      <div class="grid-graficos">
+        <div class="container-grafico">
+          <h3>Fluxo Diário (Entradas vs. Saídas)</h3>
+          <div class="wrapper-canvas">
+            <canvas id="chart-fluxo-diario"></canvas>
+          </div>
+        </div>
+        <div class="container-grafico">
+          <h3>Categorias de Despesas</h3>
+          <div class="wrapper-canvas">
+            <canvas id="chart-categorias-saida"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="app-panel painel-lista">
+    <div class="painel-lista-cabecalho">
+      <div>
+        <h2>📋 Histórico de Lançamentos</h2>
+        <span class="subtitulo-secao">Gerencie e consulte todas as movimentações financeiras</span>
+      </div>
+    </div>
+
+    
     <div class="barra-filtros">
       <div class="grupo-filtro">
         <label for="filtro-tipo">Tipo:</label>
         <select id="filtro-tipo">
-          <option value="">Todos</option>
-          <option value="entrada">Entradas</option>
-          <option value="saida">Saídas</option>
+          <option value="">Todos os Tipos</option>
+          <option value="entrada">Apenas Entradas (+)</option>
+          <option value="saida">Apenas Saídas (−)</option>
         </select>
       </div>
 
       <div class="grupo-filtro">
         <label for="filtro-categoria">Categoria:</label>
         <select id="filtro-categoria">
-          <option value="">Todas</option>
+          <option value="">Todas as Categorias</option>
           <option value="Vendas">Vendas</option>
           <option value="Delivery">Delivery / iFood</option>
           <option value="Fornecedores">Fornecedores</option>
@@ -197,7 +233,7 @@
       </div>
 
       <div class="grupo-filtro">
-        <label for="data-filtro">Data:</label>
+        <label for="data-filtro">Filtrar Data:</label>
         <input type="date" id="data-filtro">
       </div>
     </div>
@@ -207,11 +243,11 @@
         <thead>
           <tr>
             <th>Data / Hora</th>
-            <th>Descrição</th>
+            <th>Descrição do Lançamento</th>
             <th>Categoria</th>
             <th>Tipo</th>
-            <th class="text-right">Valor</th>
-            <th></th>
+            <th class="text-right">Valor (R$)</th>
+            <th class="text-right">Ação</th>
           </tr>
         </thead>
         <tbody id="corpo-tabela">
@@ -221,16 +257,17 @@
     </div>
   </section>
 
-  <footer class="rodape">
-    <button class="link-config" id="btn-config">⚙️ Ajustar saldo inicial em caixa</button>
+  
+  <footer class="app-footer">
+    <p>RestoControl • Sistema de Controle Financeiro & Caixa de Restaurante</p>
   </footer>
 
-</div>
+</main>
 
-<!-- Modal para Configuração do Saldo Inicial -->
+
 <div class="modal-fundo" id="modal-config">
   <div class="modal-caixa">
-    <h3>Saldo Inicial em Caixa</h3>
+    <h3>⚙️ Saldo Inicial em Caixa</h3>
     <p>Se já existia dinheiro guardado em caixa antes de iniciar o uso do sistema (ex: troco inicial no caderno), informe o valor abaixo. Ele será integrado ao cálculo do saldo acumulado.</p>
     <input type="number" id="input-saldo-inicial" step="0.01" placeholder="0,00">
     <div class="modal-botoes">
@@ -240,10 +277,9 @@
   </div>
 </div>
 
-<!-- Modal Customizado para Confirmação de Exclusão -->
 <div class="modal-fundo" id="modal-confirm-excluir">
   <div class="modal-caixa">
-    <h3 style="color: var(--vermelho);">Confirmar Exclusão</h3>
+    <h3 style="color: var(--vermelho);">🗑️ Confirmar Exclusão</h3>
     <p>Tem certeza de que deseja remover este lançamento do livro caixa? Esta ação atualizará o saldo imediatamente.</p>
     <div class="modal-botoes">
       <button id="btn-cancelar-exclusao" type="button">Cancelar</button>
@@ -252,10 +288,11 @@
   </div>
 </div>
 
-<!-- Container de Notificações Toast -->
+
 <div id="toast-container" class="toast-container"></div>
 
 <script src="/static/script.js"></script>
 </body>
 </html>
+
 
