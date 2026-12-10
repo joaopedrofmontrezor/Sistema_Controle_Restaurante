@@ -1,0 +1,9 @@
+# Normaliza quebras de linha no repositório
+* text=auto
+
+# Scripts precisam da quebra de linha nativa de cada sistema para executar
+*.sh  text eol=lf
+*.bat text eol=crlf
+
+# Bibliotecas de terceiros minificadas: não gerar diffs
+caixa/static/vendor/** -diff linguist-vendored

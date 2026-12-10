@@ -1,4 +1,5 @@
-# Banco de dados local — contém dados reais do restaurante, não deve ir para o Git
+# Banco de dados local (e seus backups automáticos) — contém dados reais do
+# restaurante, não deve ir para o Git
 caixa.db
 *.db
 *.sqlite3
@@ -12,6 +13,7 @@ venv/
 env/
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
 
 # Sistema operacional
 .DS_Store

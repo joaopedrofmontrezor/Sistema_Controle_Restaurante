@@ -14,9 +14,10 @@
   --texto-suave: #718096;
   --texto-mutado: #A0AEC0;
   
-  --fonte-display: 'Fraunces', serif;
-  --fonte-mono: 'IBM Plex Mono', monospace;
-  --fonte-base: 'Inter', sans-serif;
+  /* Fontes de reserva garantem boa aparência mesmo sem internet */
+  --fonte-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --fonte-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+  --fonte-base: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   
   --sombra-card: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
   --sombra-hover: 0 10px 25px -3px rgba(0, 0, 0, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.03);
@@ -707,6 +708,11 @@ tbody tr:hover { background: var(--bg-subtle); }
   color: var(--texto);
 }
 
+.modal-caixa h3.titulo-perigo { color: var(--vermelho); }
+.btn-lancar.btn-perigo { background: var(--vermelho); }
+.btn-lancar.btn-perigo:hover { background: #9B2C2C; }
+.btn-lancar:disabled { opacity: 0.6; cursor: wait; }
+
 .toast-container {
   position: fixed;
   bottom: 24px;
@@ -761,4 +767,3 @@ tbody tr:hover { background: var(--bg-subtle); }
   .grid-graficos { grid-template-columns: 1fr; }
   .linha-campos { grid-template-columns: 1fr; }
 }
-

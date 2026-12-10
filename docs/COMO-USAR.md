@@ -57,10 +57,12 @@ Feche a janela do navegador e a janela preta do terminal. Todos os lançamentos 
 - **Exportação CSV para Excel**:
   - Clique em **📥 Exportar CSV** para baixar um relatório completo formatado em formato CSV compatível com Excel e Google Sheets.
 - **Ajustar Saldo Inicial**:
-  - Utilize a opção no rodapé da página para registrar o valor que já existia em caixa no primeiro dia de uso do sistema.
+  - Clique em **⚙️ Saldo Inicial**, no topo da página, para registrar o valor que já existia em caixa no primeiro dia de uso do sistema.
 
 ---
 
 ## 4. Backup dos Dados (Recomendado)
 
 Recomenda-se realizar backups periódicos do arquivo **`caixa.db`** (salvando-o em um pen-drive, e-mail ou nuvem). Ele armazena todo o histórico do caixa do restaurante. Em caso de troca de computador, basta mover este arquivo para a pasta do sistema no novo computador.
+
+Quando o sistema é atualizado para uma versão nova, ele faz sozinho uma cópia de segurança do banco antes de qualquer mudança, com nome parecido com `caixa-backup-v0-20261210-135503.db`, na mesma pasta. Depois de conferir que tudo está certo, essas cópias podem ser guardadas em outro lugar ou apagadas.

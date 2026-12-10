@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css">
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<!-- Chart.js servido localmente: os gráficos funcionam mesmo sem internet -->
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
 </head>
 <body>
 
@@ -129,22 +129,17 @@
           <label for="categoria">Categoria Operacional</label>
           <select id="categoria">
             <option value="">Selecione uma categoria...</option>
-            <optgroup label="Receitas / Entradas">
-              <option value="Vendas">Vendas Balcão / Salão</option>
-              <option value="Delivery">Delivery / iFood / WhatsApp</option>
-              <option value="Outros recebimentos">Outros Recebimentos</option>
+            {%- for grupo, categorias in [("Receitas / Entradas", categorias_entrada), ("Despesas / Saídas", categorias_saida)] %}
+            <optgroup label="{{ grupo }}">
+              {%- for valor, rotulo in categorias %}
+              <option value="{{ valor }}">{{ rotulo }}</option>
+              {%- endfor %}
             </optgroup>
-            <optgroup label="Despesas / Saídas">
-              <option value="Fornecedores">Fornecedores / Compras de Insumos</option>
-              <option value="Salários">Salários / Válida Funcionários</option>
-              <option value="Contas fixas">Contas Fixas (Água, Luz, Aluguel)</option>
-              <option value="Manutenção">Manutenção & Equipamentos</option>
-              <option value="Outras despesas">Outras Despesas Operacionais</option>
-            </optgroup>
+            {%- endfor %}
           </select>
         </div>
 
-        <button type="submit" class="btn-lancar"> Registrar no Caixa</button>
+        <button type="submit" class="btn-lancar">Registrar no Caixa</button>
       </form>
     </div>
 
@@ -222,13 +217,9 @@
         <label for="filtro-categoria">Categoria:</label>
         <select id="filtro-categoria">
           <option value="">Todas as Categorias</option>
-          <option value="Vendas">Vendas</option>
-          <option value="Delivery">Delivery / iFood</option>
-          <option value="Fornecedores">Fornecedores</option>
-          <option value="Salários">Salários</option>
-          <option value="Contas fixas">Contas fixas</option>
-          <option value="Manutenção">Manutenção</option>
-          <option value="Outras despesas">Outras despesas</option>
+          {%- for valor, rotulo in categorias_entrada + categorias_saida %}
+          <option value="{{ valor }}">{{ rotulo }}</option>
+          {%- endfor %}
         </select>
       </div>
 
@@ -279,11 +270,11 @@
 
 <div class="modal-fundo" id="modal-confirm-excluir">
   <div class="modal-caixa">
-    <h3 style="color: var(--vermelho);">🗑️ Confirmar Exclusão</h3>
+    <h3 class="titulo-perigo">🗑️ Confirmar Exclusão</h3>
     <p>Tem certeza de que deseja remover este lançamento do livro caixa? Esta ação atualizará o saldo imediatamente.</p>
     <div class="modal-botoes">
       <button id="btn-cancelar-exclusao" type="button">Cancelar</button>
-      <button id="btn-confirmar-exclusao" type="button" class="btn-lancar" style="background: var(--vermelho);">Excluir Registro</button>
+      <button id="btn-confirmar-exclusao" type="button" class="btn-lancar btn-perigo">Excluir Registro</button>
     </div>
   </div>
 </div>
@@ -291,8 +282,6 @@
 
 <div id="toast-container" class="toast-container"></div>
 
-<script src="/static/script.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
-
-

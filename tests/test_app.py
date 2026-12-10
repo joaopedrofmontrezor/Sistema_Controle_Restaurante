@@ -1,33 +1,14 @@
 """
-Testes automatizados do sistema de caixa.
+Testes automatizados da API do sistema de caixa.
 
 Como rodar:
     pip install -r requirements-dev.txt
     pytest
+
+As fixtures (client, db_path, lancar) ficam em tests/conftest.py.
 """
 
-import os
-import tempfile
-import pytest
-
-import app as caixa_app
-
-
-@pytest.fixture
-def client():
-    """Cria um banco de dados temporário e isolado para cada teste,
-    para não misturar com o caixa.db real do restaurante."""
-    fd, caminho_temp = tempfile.mkstemp(suffix=".db")
-    os.close(fd)
-
-    caixa_app.DB_PATH = caminho_temp
-    caixa_app.init_db()
-    caixa_app.app.config["TESTING"] = True
-
-    with caixa_app.app.test_client() as client:
-        yield client
-
-    os.remove(caminho_temp)
+import sqlite3
 
 
 def test_pagina_inicial_carrega(client):
@@ -60,7 +41,7 @@ def test_criar_lancamento_entrada(client):
         "categoria": "Vendas",
         "valor": 100.0,
     })
-    assert resposta.status_code == 200
+    assert resposta.status_code == 201
     assert resposta.get_json()["ok"] is True
 
     resposta = client.get("/api/saldo")
@@ -155,7 +136,7 @@ def test_resumo_do_dia(client):
     assert dados["resultado_dia"] == 150.0
 
 
-def test_dados_persistem_entre_reconexoes_no_mesmo_arquivo(client):
+def test_dados_persistem_entre_reconexoes_no_mesmo_arquivo(client, db_path):
     """Simula 'desligar e ligar o sistema no dia seguinte': os dados
     continuam disponíveis porque estão gravados no arquivo do banco,
     não em memória."""
@@ -166,13 +147,11 @@ def test_dados_persistem_entre_reconexoes_no_mesmo_arquivo(client):
 
     # reabre uma conexão nova com o mesmo arquivo de banco, como se
     # o programa tivesse sido reiniciado
-    conexao = caixa_app.get_db()
-    linha = conexao.execute(
-        "SELECT COUNT(*) as total FROM lancamentos"
-    ).fetchone()
+    conexao = sqlite3.connect(db_path)
+    total = conexao.execute("SELECT COUNT(*) FROM lancamentos").fetchone()[0]
     conexao.close()
 
-    assert linha["total"] == 1
+    assert total == 1
 
 
 def test_relatorio_mensal_estatisticas_e_agrupamento(client):
@@ -249,4 +228,3 @@ def test_excluir_lancamento_inexistente_retorna_404(client):
     resposta = client.delete("/api/lancamentos/99999")
     assert resposta.status_code == 404
     assert resposta.get_json()["erro"] == "Lançamento não encontrado"
-
